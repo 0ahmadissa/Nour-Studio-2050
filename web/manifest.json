@@ -1,0 +1,8 @@
+{
+  "name": "Nour Studio 2050",
+  "short_name": "Nour 2050",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#09090d",
+  "theme_color": "#e5c158"
+}
