@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Nour Studio 2050 | استوديو نور</title>
+  <link rel="manifest" href="/static/manifest.json" />
+  <style>
+    :root {
+      --bg: #09090d;
+      --glass: rgba(255, 255, 255, 0.06);
+      --border: rgba(229, 193, 88, 0.30);
+      --gold: #e5c158;
+      --text: #f5f5f7;
+      --muted: #a1a1aa;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at 18% 0%, #221733, var(--bg) 62%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 22px;
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(16px);
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand { font-weight: 700; color: var(--gold); font-size: 1.15rem; }
+    .actions-top { display: flex; gap: 10px; align-items: center; }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 350px;
+      gap: 18px;
+      padding: 18px;
+      max-width: 1380px;
+      margin: auto;
+    }
+    @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
+    .stage {
+      position: relative;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      min-height: 460px;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+    }
+    .placeholder { color: var(--muted); font-size: 0.95rem; text-align: center; padding: 20px; }
+    .stage img { max-width: 100%; max-height: 76vh; object-fit: contain; display: none; }
+    .stage img.visible { display: block; }
+    .after-layer {
+      position: absolute;
+      inset: 0;
+      display: none;
+      place-items: center;
+      clip-path: inset(0 0 0 var(--split, 50%));
+      pointer-events: none;
+    }
+    .after-layer.ready { display: grid; }
+    .after-layer img { display: block; max-width: 100%; max-height: 76vh; object-fit: contain; }
+    .panel {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 18px;
+      backdrop-filter: blur(18px);
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .moods { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    button, .file-btn, .download-btn, select, input[type="text"] {
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    button, .file-btn, .download-btn, select { cursor: pointer; text-align: center; text-decoration: none; }
+    select option { background: #14141c; color: #fff; }
+    button.active, .primary {
+      background: linear-gradient(135deg, #e5c158, #b8860b);
+      color: #111;
+      border: none;
+    }
+    label.row {
+      font-size: 0.85rem;
+      color: #e4e4e7;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    label.check {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    input[type="range"] { width: 100%; accent-color: var(--gold); }
+    input[type="file"] { display: none; }
+    .status { font-size: 0.82rem; color: var(--muted); min-height: 18px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">✦ Nour Studio 2050</div>
+    <div class="actions-top">
+      <button id="resetBtn" type="button">إعادة ضبط</button>
+      <a id="downloadBtn" class="download-btn" download="Nour_2050.jpg">تحميل النتيجة</a>
+    </div>
+  </header>
+
+  <div class="grid">
+    <div class="stage" id="stage">
+      <div class="placeholder" id="placeholder">اختاري صورة من القائمة للبدء</div>
+      <img id="beforeImg" alt="الأصل" />
+      <div class="after-layer" id="afterLayer">
+        <img id="afterImg" alt="بعد التعديل" />
+      </div>
+    </div>
+
+    <div class="panel">
+      <label class="file-btn">اختيار صورة العرس <input type="file" id="photoInput" accept="image/*" /></label>
+      <label class="file-btn">شعار نور (PNG شفاف) <input type="file" id="logoInput" accept="image/png" /></label>
+
+      <div class="moods" id="moods">
+        <button type="button" data-mood="Royal Gold" class="active">Royal Gold</button>
+        <button type="button" data-mood="Cloud White">Cloud White</button>
+        <button type="button" data-mood="Film 2050">Film 2050</button>
+        <button type="button" data-mood="Timeless Mono">Timeless Mono</button>
+      </div>
+
+      <label class="row">مقارنة قبل/بعد <span id="splitVal">50%</span></label>
+      <input type="range" id="splitRange" min="0" max="100" value="50" />
+
+      <label class="row">تنعيم البشرة <span id="skinVal">0.35</span></label>
+      <input type="range" id="skinRange" min="0" max="1" step="0.05" value="0.35" />
+
+      <label class="row">السطوع <span id="brightVal">1.00</span></label>
+      <input type="range" id="brightRange" min="0.6" max="1.4" step="0.02" value="1.0" />
+
+      <label class="row">التباين <span id="contrastVal">1.00</span></label>
+      <input type="range" id="contrastRange" min="0.6" max="1.4" step="0.02" value="1.0" />
+
+      <label class="row">تشبع الألوان <span id="colorVal">1.00</span></label>
+      <input type="range" id="colorRange" min="0.0" max="1.6" step="0.02" value="1.0" />
+
+      <label class="row">الحدة <span id="sharpVal">1.00</span></label>
+      <input type="range" id="sharpRange" min="0.5" max="2.0" step="0.05" value="1.0" />
+
+      <label class="row">شفافية الشعار <span id="logoOpVal">0.85</span></label>
+      <input type="range" id="logoOpRange" min="0.1" max="1.0" step="0.05" value="0.85" />
+
+      <select id="logoPosSelect">
+        <option value="bottom_right">الشعار: أسفل اليمين</option>
+        <option value="bottom_left">الشعار: أسفل اليسار</option>
+        <option value="top_right">الشعار: أعلى اليمين</option>
+        <option value="top_left">الشعار: أعلى اليسار</option>
+        <option value="center">الشعار: المنتصف</option>
+      </select>
+
+      <label class="check"><input type="checkbox" id="dateCheck" /> إضافة تاريخ شبه مخفي (اختياري)</label>
+      <input type="text" id="dateText" placeholder="مثال: 2026/12/20 أو 05-09-24" />
+      <label class="row">شفافية التاريخ <span id="dateOpVal">0.22</span></label>
+      <input type="range" id="dateOpRange" min="0.08" max="0.55" step="0.02" value="0.22" />
+      <select id="datePosSelect">
+        <option value="bottom_left">التاريخ: أسفل اليسار</option>
+        <option value="bottom_right">التاريخ: أسفل اليمين</option>
+        <option value="top_left">التاريخ: أعلى اليسار</option>
+        <option value="top_right">التاريخ: أعلى اليمين</option>
+      </select>
+
+      <label class="check"><input type="checkbox" id="hallCheck" checked /> موازنة إضاءة القاعات</label>
+      <label class="check"><input type="checkbox" id="storyCheck" /> ستوري 9:16 بجوانب مغبشة</label>
+
+      <button class="primary" id="applyBtn" type="button">تطبيق سحر 2050</button>
+      <div class="status" id="statusText">جاهز لاختيار صورة.</div>
+    </div>
+  </div>
+
+  <script>
+    const placeholder = document.getElementById("placeholder");
+    const afterLayer = document.getElementById("afterLayer");
+    const beforeImg = document.getElementById("beforeImg");
+    const afterImg = document.getElementById("afterImg");
+    const statusText = document.getElementById("statusText");
+    let mood = "Royal Gold", photoFile = null, logoFile = null;
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/static/sw.js").catch(() => {});
+    }
+
+    const bindRange = (id, outId, fmt, onChange) => {
+      const el = document.getElementById(id);
+      const out = document.getElementById(outId);
+      el.oninput = () => {
+        out.textContent = fmt(el.value);
+        if (onChange) onChange(el.value);
+      };
+    };
+
+    bindRange("splitRange", "splitVal", v => `${v}%`, v => {
+      afterLayer.style.clipPath = `inset(0 0 0 ${v}%)`;
+    });
+    bindRange("skinRange", "skinVal", v => Number(v).toFixed(2));
+    bindRange("brightRange", "brightVal", v => Number(v).toFixed(2));
+    bindRange("contrastRange", "contrastVal", v => Number(v).toFixed(2));
+    bindRange("colorRange", "colorVal", v => Number(v).toFixed(2));
+    bindRange("sharpRange", "sharpVal", v => Number(v).toFixed(2));
+    bindRange("logoOpRange", "logoOpVal", v => Number(v).toFixed(2));
+    bindRange("dateOpRange", "dateOpVal", v => Number(v).toFixed(2));
+
+    document.querySelectorAll("#moods button").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll("#moods button").forEach(x => x.classList.remove("active"));
+        btn.classList.add("active");
+        mood = btn.dataset.mood;
+      };
+    });
+
+    document.getElementById("photoInput").onchange = e => {
+      photoFile = e.target.files[0];
+      if (!photoFile) return;
+      const url = URL.createObjectURL(photoFile);
+      placeholder.style.display = "none";
+      beforeImg.src = url;
+      beforeImg.classList.add("visible");
+      afterLayer.classList.remove("ready");
+      afterImg.removeAttribute("src");
+      statusText.textContent = `تم اختيار: ${photoFile.name}`;
+    };
+
+    document.getElementById("logoInput").onchange = e => {
+      logoFile = e.target.files[0];
+      if (logoFile) statusText.textContent = `تم إرفاق الشعار: ${logoFile.name}`;
+    };
+
+    document.getElementById("resetBtn").onclick = () => {
+      document.getElementById("skinRange").value = 0.35;
+      document.getElementById("brightRange").value = 1.0;
+      document.getElementById("contrastRange").value = 1.0;
+      document.getElementById("colorRange").value = 1.0;
+      document.getElementById("sharpRange").value = 1.0;
+      document.getElementById("logoOpRange").value = 0.85;
+      document.getElementById("dateOpRange").value = 0.22;
+      document.getElementById("splitRange").value = 50;
+      document.getElementById("hallCheck").checked = true;
+      document.getElementById("storyCheck").checked = false;
+      document.getElementById("dateCheck").checked = false;
+      document.getElementById("dateText").value = "";
+      ["skinRange","brightRange","contrastRange","colorRange","sharpRange","logoOpRange","dateOpRange","splitRange"]
+        .forEach(id => document.getElementById(id).dispatchEvent(new Event("input")));
+      afterLayer.classList.remove("ready");
+      statusText.textContent = "تمت إعادة الضبط.";
+    };
+
+    document.getElementById("applyBtn").onclick = async () => {
+      if (!photoFile) {
+        statusText.textContent = "اختاري صورة أولاً.";
+        return;
+      }
+      statusText.textContent = "جاري المعالجة...";
+      const fd = new FormData();
+      fd.append("image", photoFile);
+      if (logoFile) fd.append("logo", logoFile);
+      fd.append("mood", mood);
+      fd.append("hall_balance", document.getElementById("hallCheck").checked);
+      fd.append("skin_smooth", document.getElementById("skinRange").value);
+      fd.append("brightness", document.getElementById("brightRange").value);
+      fd.append("contrast", document.getElementById("contrastRange").value);
+      fd.append("color", document.getElementById("colorRange").value);
+      fd.append("sharpness", document.getElementById("sharpRange").value);
+      fd.append("logo_opacity", document.getElementById("logoOpRange").value);
+      fd.append("logo_position", document.getElementById("logoPosSelect").value);
+      fd.append("story_mode", document.getElementById("storyCheck").checked);
+      fd.append("enable_date", document.getElementById("dateCheck").checked);
+      fd.append("date_text", document.getElementById("dateText").value);
+      fd.append("date_opacity", document.getElementById("dateOpRange").value);
+      fd.append("date_position", document.getElementById("datePosSelect").value);
+
+      try {
+        const res = await fetch("/api/edit", { method: "POST", body: fd });
+        const data = await res.json();
+        afterImg.src = data.image_base64;
+        afterLayer.classList.add("ready");
+        document.getElementById("downloadBtn").href = data.image_base64;
+        statusText.textContent = "اكتملت المعالجة بنجاح.";
+      } catch (err) {
+        statusText.textContent = "تعذر الاتصال بالخادم.";
+      }
+    };
+  </script>
+</body>
+</html>
